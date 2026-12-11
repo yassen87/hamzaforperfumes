@@ -1,0 +1,97 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  address   String?
+  city      String?
+  role      String   @default("CUSTOMER") // "ADMIN" or "CUSTOMER"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Perfume {
+  id            String      @id @default(uuid())
+  name          String
+  arabicName    String
+  tagline       String
+  category      String // "men", "women", "unisex", "oriental", "niche"
+  categoryLabel String
+  price         Float
+  originalPrice Float?
+  volume        String
+  rating        Float       @default(5.0)
+  reviewsCount  Int         @default(0)
+  image         String
+  description   String
+  topNotes      String // Stored as comma-separated
+  heartNotes    String
+  baseNotes     String
+  longevity     String
+  sillage       String
+  isBestseller  Boolean     @default(false)
+  isNew         Boolean     @default(false)
+  stock         Int         @default(50)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  orderItems    OrderItem[]
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  orderNumber   Int?        @unique
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  city          String
+  address       String
+  notes         String?
+  totalPrice    Float
+  status        String      @default("PENDING") // "PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"
+  paymentMethod String      @default("COD") // Cash On Delivery
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  perfumeId   String?
+  perfume     Perfume? @relation(fields: [perfumeId], references: [id], onDelete: SetNull)
+  perfumeName String
+  price       Float
+  quantity    Int
+  volume      String?
+}
+
+model Review {
+  id                String   @id @default(uuid())
+  customerName      String
+  city              String?
+  rating            Int      @default(5)
+  ratingText        String   @default("5/5")
+  comment           String
+  perfumeId         String?
+  perfumePurchased  String
+  perfumeEnName     String?
+  perfumePrice      String?
+  perfumeImage      String?
+  verified          Boolean  @default(true)
+  isApproved        Boolean  @default(true)
+  createdAt         DateTime @default(now())
+}
